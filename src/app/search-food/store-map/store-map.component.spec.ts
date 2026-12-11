@@ -17,6 +17,41 @@ describe('StoreMapComponent data and location', () => {
   });
   function update() { component.ngOnChanges({ familyStores: new SimpleChange([], component.familyStores, true), sevenStores: new SimpleChange([], component.sevenStores, true) }); }
 
+  for (const pitch of [0, 55]) {
+    it(`resets the compass to north without changing a ${pitch}° pitch`, () => {
+      let bearing = -25;
+      const easeTo = jasmine.createSpy('easeTo').and.callFake(options => { bearing = options.bearing; });
+      const setLayoutProperty = jasmine.createSpy('setLayoutProperty');
+      component['map'] = {
+        getBearing: () => bearing, getPitch: () => pitch, isEasing: () => false,
+        easeTo, setLayoutProperty, getLayer: () => ({}), remove: () => {}
+      } as unknown as NonNullable<StoreMapComponent['map']>;
+      component.is3D = pitch > 0;
+
+      component['resetNorth']();
+      component['resetNorth']();
+
+      expect(easeTo).toHaveBeenCalledOnceWith(jasmine.objectContaining({ pitch, bearing: 0 }));
+      expect(component.is3D).toBe(pitch > 0);
+      expect(setLayoutProperty).not.toHaveBeenCalled();
+    });
+  }
+
+  it('finishes the perspective change when the compass is clicked during the transition', () => {
+    const easeTo = jasmine.createSpy('easeTo');
+    component['map'] = {
+      getBearing: () => 0, getPitch: () => 15, isEasing: () => true,
+      easeTo, getLayer: () => undefined, remove: () => {}
+    } as unknown as NonNullable<StoreMapComponent['map']>;
+
+    component.togglePerspective();
+    component['resetNorth']();
+
+    expect(easeTo.calls.first().args[0]).toEqual(jasmine.objectContaining({ pitch: 55, bearing: -25 }));
+    expect(easeTo.calls.mostRecent().args[0]).toEqual(jasmine.objectContaining({ pitch: 55, bearing: 0 }));
+    expect(component.is3D).toBeTrue();
+  });
+
   it('closes the directory before emitting a selected store', async () => {
     const panel = document.createElement('dialog');
     document.body.appendChild(panel);

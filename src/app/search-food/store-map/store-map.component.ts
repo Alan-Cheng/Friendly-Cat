@@ -292,15 +292,15 @@ export class StoreMapComponent implements AfterViewInit, OnChanges, OnDestroy {
           const compass = document.createElement('button');
           compass.type = 'button';
           compass.className = 'maplibregl-ctrl-compass';
-          compass.setAttribute('aria-label', '切換朝北俯視與原本視角');
-          compass.title = '切換朝北俯視與原本視角';
+          compass.title = '對齊正北';
+          compass.setAttribute('aria-label', compass.title);
           const arrow = document.createElement('span');
           arrow.className = 'maplibregl-ctrl-icon';
           arrow.setAttribute('aria-hidden', 'true');
           compass.append(arrow);
           controls.append(compass);
           controls.append(this.locationButton.nativeElement);
-          compass.addEventListener('click', () => this.zone.run(() => this.toggleCompass()));
+          compass.addEventListener('click', () => this.zone.run(() => this.resetNorth()));
           const rotateArrow = () => { arrow.style.transform = `rotate(${-this.map!.getBearing()}deg)`; };
           this.map.on('rotate', rotateArrow);
           rotateArrow();
@@ -313,7 +313,7 @@ export class StoreMapComponent implements AfterViewInit, OnChanges, OnDestroy {
             this.zone.run(() => this.renderStores());
           }
         });
-        this.map.on('moveend', () => this.zone.run(() => { this.angleTarget = undefined; this.renderStores(); this.reportViewport(); }));
+        this.map.on('moveend', () => this.zone.run(() => { this.viewPitchTarget = undefined; this.renderStores(); this.reportViewport(); }));
         this.map.on('error', () => this.zone.run(() => {
           if (!this.ready) { this.failed = true; this.worldReady.emit(); }
           this.status = '部分地圖資料無法載入。請檢查網路，或使用下方商家清單。';
@@ -619,39 +619,27 @@ export class StoreMapComponent implements AfterViewInit, OnChanges, OnDestroy {
     this.locationFlight.map.off('moveend', this.locationFlight.onEnd);
     this.locationFlight = undefined;
   }
-  private compassView?: { pitch: number; bearing: number };
-  private angleTarget?: { pitch: number; bearing: number };
+  private viewPitchTarget?: number;
 
-  toggleCompass(): void {
-    if (!this.map) return;
-    const angle = this.map.isMoving() && this.angleTarget
-      ? this.angleTarget
-      : { pitch: this.map.getPitch(), bearing: this.map.getBearing() };
-    this.map.stop();
-    if (this.compassView) {
-      const previous = this.compassView;
-      this.compassView = undefined;
-      this.setViewAngle(previous.pitch, previous.bearing);
-    } else if (Math.abs(angle.pitch) < .5 && Math.abs(angle.bearing) < .5) {
-      this.setViewAngle(55, -25);
-    } else {
-      this.compassView = angle;
-      this.setViewAngle(0, 0);
-    }
+  private resetNorth(): void {
+    const map = this.map;
+    if (!map || (map.getBearing() === 0 && this.viewPitchTarget === undefined)) return;
+    this.cancelLocationFlight();
+    // A compass click during a perspective transition should still reach its target pitch.
+    this.easeViewAngle(this.viewPitchTarget ?? map.getPitch(), 0);
   }
 
-  private setViewAngle(pitch: number, bearing: number): void {
-    this.is3D = pitch > .5;
+  private easeViewAngle(pitch: number, bearing: number): void {
     this.map?.easeTo({ pitch, bearing, duration: this.reducedMotion ? 0 : 500 });
-    this.angleTarget = { pitch, bearing };
-    if (this.map?.getLayer('cat-town-buildings')) this.map.setLayoutProperty('cat-town-buildings', 'visibility', this.is3D ? 'visible' : 'none');
+    this.viewPitchTarget = this.map?.isEasing() ? pitch : undefined;
   }
 
   togglePerspective(): void {
-    this.compassView = undefined;
-    this.setViewAngle(this.is3D ? 0 : 55, this.is3D ? 0 : -25);
+    this.is3D = !this.is3D;
+    this.easeViewAngle(this.is3D ? 55 : 0, this.is3D ? -25 : 0);
+    if (this.map?.getLayer('cat-town-buildings')) this.map.setLayoutProperty('cat-town-buildings', 'visibility', this.is3D ? 'visible' : 'none');
   }
-  retry(): void { this.cancelLocationFlight(); this.angleTarget = undefined; this.compassView = undefined; this.failed = false; this.canvas.nativeElement.parentElement?.append(this.locationButton.nativeElement); this.markerById.forEach(marker => marker.remove()); this.markerById.clear(); this.map?.remove(); this.map = undefined; this.cat = undefined; this.observer?.disconnect(); clearTimeout(this.loadTimer); void this.initialize(); }
+  retry(): void { this.cancelLocationFlight(); this.viewPitchTarget = undefined; this.failed = false; this.canvas.nativeElement.parentElement?.append(this.locationButton.nativeElement); this.markerById.forEach(marker => marker.remove()); this.markerById.clear(); this.map?.remove(); this.map = undefined; this.cat = undefined; this.observer?.disconnect(); clearTimeout(this.loadTimer); void this.initialize(); }
   ngOnDestroy(): void {
     this.cancelLocationFlight();
     this.destroyed = true; clearTimeout(this.loadTimer); this.subscription?.unsubscribe(); this.observer?.disconnect();
