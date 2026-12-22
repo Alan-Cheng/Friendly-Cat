@@ -1,7 +1,7 @@
 {
   "name": "友善黑貓 Friendly Cat",
   "short_name": "友善黑貓",
-  "description": "最懂你也最方便的友善時光查詢平台",
+  "description": "用友善黑貓地圖查詢附近的 7-ELEVEN i珍食與全家友善食光。輸入門市名稱或地址，查看飯糰、便當等即期商品的剩餘數量，再確認折扣時段。",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#ffffff",
