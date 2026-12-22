@@ -7,6 +7,7 @@
   <header class="sidebar-header"><div><h2 id="sidebar-title">FRIENDLY CAT</h2></div><button type="button" (click)="closeSidebar()" class="close-btn" aria-label="關閉會員與收藏選單">×</button></header>
   <div class="sidebar-body">
     <p class="sidebar-intro">{{ user ? user.displayName + '，今天想找什麼？' : '登入後，把喜歡的商店收藏起來。' }}</p>
+    <a href="discounts/">i珍食與全家友善食光折扣時段</a>
     <app-food-search *ngIf="!worldMode" [foodDetails711]="foodDetails711" [foodDetailsFamilyMart]="foodDetailsFamilyMart" (foodSelected)="openFoodResult($event)"></app-food-search>
     <section class="favorites-section" aria-labelledby="sidebar-favorites-title"><h3 id="sidebar-favorites-title">收藏店家</h3>
       <p class="empty-favorites" *ngIf="!user || !favoriteStores.length">{{ user ? '還沒有收藏的店家。' : '登入後，就能保存常去的門市。' }}</p>

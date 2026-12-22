@@ -1,0 +1,5 @@
+/classic
+  X-Robots-Tag: noindex, follow
+
+/classic/
+  X-Robots-Tag: noindex, follow

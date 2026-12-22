@@ -28,7 +28,9 @@
               "src/favicon.ico",
               "src/assets",
               "src/robots.txt",
+              "src/_headers",
               "src/sitemap.xml",
+              "src/discounts",
               "src/manifest.json"
             ],
             "styles": [
@@ -100,7 +102,9 @@
               "src/favicon.ico",
               "src/assets",
               "src/robots.txt",
+              "src/_headers",
               "src/sitemap.xml",
+              "src/discounts",
               "src/manifest.json"
             ],
             "styles": [
