@@ -1,0 +1,31 @@
+{
+  "name": "友善黑貓 Friendly Cat",
+  "short_name": "友善黑貓",
+  "description": "用友善黑貓地圖查詢附近的 7-ELEVEN i珍食與全家友善食光。輸入門市名稱或地址，查看飯糰、便當等即期商品的剩餘數量，再確認折扣時段。",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#4CAF50",
+  "orientation": "portrait-primary",
+  "scope": "/",
+  "lang": "zh-TW",
+  "categories": ["lifestyle", "utilities", "food"],
+  "icons": [
+    {
+      "src": "assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "assets/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+} 
