@@ -87,7 +87,7 @@
 | Driver.js | ^1.12.1 | 操作導覽 |
 | Fuse.js / pinyin-pro | ^7.0.0 / ^3.27.0 | 模糊與同音搜尋 |
 | Firebase / AngularFire | ^11.1.0 / ^18.0.1 | 會員驗證、Firestore 收藏與 Realtime Database |
-| Cloudflare Workers / KV / Turnstile | — | 7-ELEVEN API 代理與瀏覽器驗證 |
+| Cloudflare Workers / Durable Objects / Turnstile | — | 7-ELEVEN API 代理與瀏覽器驗證 |
 | Node.js | 18（CI） | 前端建置 |
 | Python | 3.12（CI） | 門市與商品資料爬蟲 |
 | GitHub Actions / GitHub Pages / Cloudflare Pages | — | 自動更新、建置與部署 |
